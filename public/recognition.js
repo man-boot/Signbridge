@@ -42,6 +42,17 @@ export function temporalFeatures(frames){
   return [...chosen.flat(),...mean,...std.map(Math.sqrt)];
 }
 export function temporalMlp(model,frames){return classify(model,temporalFeatures(frames),'word');}
+// Isolated captures can start/end a little early or late. Require agreement on
+// two out of three slightly shifted views, and abstain on any confident conflict.
+export function captureConsensus(model,frames){
+  if(frames.length<7)return null;
+  const shift=Math.max(1,Math.floor(frames.length*.08));
+  const views=[frames,frames.slice(shift),frames.slice(0,-shift)];
+  const accepted=views.map(f=>temporalMlp(model,f)).filter(Boolean);
+  if(accepted.length<2||new Set(accepted.map(v=>v.label)).size!==1)return null;
+  return accepted.sort((a,b)=>a.score-b.score)[0];
+}
+
 export function resample(frames,n=12){if(frames.length<3)return null;return Array.from({length:n},(_,i)=>frames[Math.round(i*(frames.length-1)/(n-1))]);}
 export function distance(a,b){let sum=0,count=0;for(let i=0;i<a.length;i++)for(let j=0;j<a[i].length;j++){const d=a[i][j]-b[i][j];sum+=d*d;count++;}return sum/count;}
 export function matchTemplates(frames,templates,threshold=.035,margin=.002){

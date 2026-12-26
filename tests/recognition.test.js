@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {staticFeatures,frameFeatures,mlp,modelScores,temporalFeatures,temporalMlp,resample,matchTemplates,validatePersonal,Stability,TemporalConsensus} from '../public/recognition.js';
+import {staticFeatures,frameFeatures,mlp,modelScores,temporalFeatures,temporalMlp,captureConsensus,resample,matchTemplates,validatePersonal,Stability,TemporalConsensus} from '../public/recognition.js';
 import fs from 'node:fs';
 const model=JSON.parse(fs.readFileSync(new URL('../public/models/asl.json',import.meta.url)));
 const hand=Array.from({length:21},(_,i)=>({x:.4+i*.015,y:.7-i*.02,z:i*.003}));
@@ -21,3 +21,5 @@ test('quantized dense inference applies per-layer scale and stable softmax',()=>
 test('temporal consensus rejects disagreement and requires three fresh evaluations',()=>{const c=new TemporalConsensus(3),a={label:'hello',score:.95},b={label:'friend',score:.96};assert.equal(c.update([a,b]),null);assert.equal(c.update([a,a,b]),null);assert.equal(c.update([a]),null);assert.equal(c.update([a,a]),a);assert.equal(c.update([]),null);assert.equal(c.update([a]),null);});
 
 test('plausibility gate rejects far out-of-distribution static points',()=>{const m={weights:[[[4,-4],[0,0]]],biases:[[0,0]],scales:[.5],labels:['A','B'],threshold:.5,margin:0,plausibility:{centroids:[[[0,0]],[[0,0]]],radii:[.0001,.0001],scale:127}};assert.equal(mlp(m,[1,0]),null);});
+
+test('capture rejects inadequate frames and no-hands rather than guessing',()=>{const m=JSON.parse(fs.readFileSync(new URL('../public/models/isl.json',import.meta.url)));assert.equal(captureConsensus(m,Array(6).fill(frameFeatures([hand]))),null);assert.equal(captureConsensus(m,Array(12).fill(frameFeatures([]))),null);});

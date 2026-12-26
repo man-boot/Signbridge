@@ -1,4 +1,4 @@
-const CACHE='signbridge-v5-20261226';
+const CACHE='signbridge-v6-20261226';
 const COMMON=['./','./index.html','./style.css','./app.js','./recognition.js','./vision-worker.js','./manifest.webmanifest','./icon.svg','./models/asl.json','./models/isl.json','./models/hand_landmarker.task','./vendor/vision_bundle.mjs'];
 // Same feature-detection bytes as the pinned MediaPipe FilesetResolver.
 const SIMD_PROBE=new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]);

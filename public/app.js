@@ -1,4 +1,4 @@
-import {staticFeatures,frameFeatures,mlp,temporalMlp,matchTemplates,resample,validatePersonal,Stability,TemporalConsensus} from './recognition.js';
+import {staticFeatures,frameFeatures,mlp,temporalMlp,captureConsensus,matchTemplates,resample,validatePersonal,Stability,TemporalConsensus} from './recognition.js';
 const $=id=>document.getElementById(id),video=$('video'),overlay=$('overlay'),ctx=overlay.getContext('2d'),output=$('textOutput');
 const phrases=[['Hello','नमस्ते'],['Thank you','धन्यवाद'],['Yes','हाँ'],['No','नहीं'],['Please help me','कृपया मेरी मदद करें'],['I need water','मुझे पानी चाहिए'],['I am hungry','मुझे भूख लगी है'],['I am fine','मैं ठीक हूँ'],['Where is the hospital?','अस्पताल कहाँ है?'],['I do not understand','मुझे समझ नहीं आया'],['Please wait','कृपया प्रतीक्षा करें'],['Goodbye','अलविदा']];
 const inferenceCanvas=document.createElement('canvas');const inferenceContext=inferenceCanvas.getContext('2d',{alpha:false});
@@ -96,7 +96,7 @@ function processCapture(feat,now){
   let result=null;if(seq.length>=5){
     const own=personal.filter(x=>x.lang==='ISL');
     if(own.length)result=matchTemplates(seq,own,.025,.003);
-    if(!result&&islModel)result=islModel.kind==='temporal-quantized-mlp'?temporalMlp(islModel,seq):matchTemplates(seq,islModel.templates,islModel.threshold,islModel.margin);
+    if(!result&&islModel)result=islModel.kind==='temporal-quantized-mlp'?captureConsensus(islModel,seq):matchTemplates(seq,islModel.templates,islModel.threshold,islModel.margin);
   }
   if(result){pinnedResult=result;displayCandidate(result);setStatus('Captured candidate · verify before adding');}
   else{clearCandidate();$('confidenceText').textContent='No confident isolated sign. Try again in better light.';setStatus('No confident sign · capture again');}

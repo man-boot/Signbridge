@@ -1,4 +1,4 @@
-# SignBridge · v0.2 research preview
+# SignBridge · v0.2.1 research preview
 
 A lightweight, offline-first web assistant for Indian Sign Language (ISL) and American Sign Language (ASL). It converts recognized isolated signs or fingerspelling and manual phrases into editable text, and can speak using a local system voice. Built entirely on a cloud development computer; no laptop development dependencies or paid APIs.
 
@@ -17,7 +17,7 @@ No Internet is needed for local serving; all inference assets are included. Use 
 ## What works
 - Hand tracking with MediaPipe WASM, two hands, no frame persistence or uploads.
 - ASL: 24 static fingerspelled letters, a quantized neural network trained with two licensed landmark datasets and a plausibility gate. J and Z require motion and are excluded.
-- ISL: quantized seven-word research classifier (friend, hello, hospital, market, okay, school, thank you), with explicit isolated-sign capture and high confidence abstention. Hospital and market were not confirmed in the held-out clip evaluation. Experimental continuous suggestions are off by default.
+- ISL: quantized seven-word research classifier (friend, hello, hospital, market, okay, school, thank you), with explicit isolated-sign capture, high-confidence abstention and agreement across multiple timing windows. Hospital and market were not confirmed in the held-out clip evaluation. Experimental continuous suggestions are off by default.
 - Train personalized ASL or ISL words locally with repeated 1.2-second captures of landmark sequences. Delete examples from Settings.
 - Camera switch, explicit stop, automatic stop on hidden tab, editable output, copy, manual phrase board (English/Hindi), local text-to-speech, optional stable ASL auto-add.
 - Eco 320×240 / 12 FPS and Balanced 640×480 / 20 FPS are targets, not measured guarantees. Inference is throttled by runtime, one frame at a time, with a classic worker plus compatibility fallback. Independent downscaling enforces the selected inference resolution even if the camera ignores requested constraints. Eco requests one hand for ASL unless two-hand personal signs are enabled; ISL uses two. Optional low-light brightness adjustment is experimental. Actual frame rates depend on the device.

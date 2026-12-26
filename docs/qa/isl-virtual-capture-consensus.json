@@ -1,0 +1,13 @@
+{
+  "captures": [
+    "\u2014",
+    "\u2014",
+    "\u2014",
+    "\u2014",
+    "\u2014",
+    "hello"
+  ],
+  "expected": "hello",
+  "errors": [],
+  "scope": "virtual prerecorded ISL clip, repeated captures; not independent samples"
+}
