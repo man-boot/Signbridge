@@ -1,4 +1,4 @@
-# SignBridge · v0.2.1 research preview
+# SignBridge · v0.3 research preview
 
 A lightweight, offline-first web assistant for Indian Sign Language (ISL) and American Sign Language (ASL). It converts recognized isolated signs or fingerspelling and manual phrases into editable text, and can speak using a local system voice. Built entirely on a cloud development computer; no laptop development dependencies or paid APIs.
 
@@ -9,10 +9,10 @@ A lightweight, offline-first web assistant for Indian Sign Language (ISL) and Am
 2. Install Python 3.9+ if unavailable; no pip packages or Node installation are required to run the app.
 3. In the folder, run `python serve.py` (Windows: `py serve.py`; Linux/macOS: `python3 serve.py`).
 4. Open http://localhost:8765 in Chromium/Chrome/Edge or another compatible secure-context browser.
-5. Choose ASL or ISL and tap **Start camera**. Give browser camera permission. ASL letters appear as candidates; select **Add sign** or enable ASL letter auto-add in Settings. For ISL, select **Capture ISL sign**, wait for the cue, perform one sign within the chosen 2–3 seconds, and verify the candidate before adding.
+5. Choose ASL or ISL and tap **Start camera**. Give browser camera permission. ASL letters appear as candidates; select **Add sign** or enable ASL letter auto-add in Settings. For ISL, select **Translate one sign**, wait for the cue, perform one sign within the chosen 2–3 seconds, and verify the candidate before adding.
 6. **Speak** uses only a device-installed local voice. Copy or edit the text directly; type Hindi yourself or choose Hindi quick phrases. No text is uploaded.
 
-No Internet is needed for local serving; all inference assets are included. Use `python3 serve.py --verify` to check the supplied SHA-256 asset manifest before starting. A checksum manifest detects accidental alteration, not publisher authenticity. If deployed to a static HTTPS host, the service worker caches the same-origin assets on first load for offline reuse. The app requires HTTPS or localhost for camera access. Python's server is loopback-only and intentionally has no API or upload routes. On Android, use a compatible HTTPS static host; a localhost server on a different machine is not a secure origin.
+No Internet is needed for local serving; all inference assets are included. In a hosted browser, the interface loads first and the camera assets are cached on first camera use. Use `python3 serve.py --verify` to check the supplied SHA-256 asset manifest before starting. A checksum manifest detects accidental alteration, not publisher authenticity. If deployed to a static HTTPS host, the service worker caches the same-origin assets on first load for offline reuse. The app requires HTTPS or localhost for camera access. Python's server is loopback-only and intentionally has no API or upload routes. On Android, use a compatible HTTPS static host; a localhost server on a different machine is not a secure origin.
 
 ## What works
 - Hand tracking with MediaPipe WASM, two hands, no frame persistence or uploads.
@@ -20,7 +20,7 @@ No Internet is needed for local serving; all inference assets are included. Use 
 - ISL: quantized seven-word research classifier (friend, hello, hospital, market, okay, school, thank you), with explicit isolated-sign capture, high-confidence abstention and agreement across multiple timing windows. Hospital and market were not confirmed in the held-out clip evaluation. Experimental continuous suggestions are off by default.
 - Train personalized ASL or ISL words locally with repeated 1.2-second captures of landmark sequences. Delete examples from Settings.
 - Camera switch, explicit stop, automatic stop on hidden tab, editable output, copy, manual phrase board (English/Hindi), local text-to-speech, optional stable ASL auto-add.
-- Eco 320×240 / 12 FPS and Balanced 640×480 / 20 FPS are targets, not measured guarantees. Inference is throttled by runtime, one frame at a time, with a classic worker plus compatibility fallback. Independent downscaling enforces the selected inference resolution even if the camera ignores requested constraints. Eco requests one hand for ASL unless two-hand personal signs are enabled; ISL uses two. Optional low-light brightness adjustment is experimental. Actual frame rates depend on the device.
+- Fast 320×240 / 15 FPS and Detail 640×480 / 20 FPS are targets, not measured guarantees. Inference is throttled by runtime, one frame at a time, with a classic worker plus compatibility fallback. Independent downscaling enforces the selected inference resolution even if the camera ignores requested constraints. Eco requests one hand for ASL unless two-hand personal signs are enabled; ISL uses two. Optional low-light brightness adjustment is experimental. Actual frame rates depend on the device.
 
 ## Limitations & validation
 - ASL static model: CC0 and MIT landmark training, with held-out **files/frames**, not signer-independent. Real-image tests are much harder; see the measured coverage in docs/VALIDATION.md.
@@ -38,3 +38,6 @@ No Internet is needed for local serving; all inference assets are included. Use 
 
 ## Architecture
 `public/app.js` controls UI, camera, state and local speech; `vision-worker.js` handles CPU WASM hand inference, `recognition.js` scores static and temporal models and validates personal examples, service worker caches immutable local assets, Python serves them with security headers. Sessions stay in memory; only explicit user-trained landmark examples are persisted. No login, tracking, analytics, external API, or backend database.
+
+## v0.3 simplified operation
+The home screen shows only language selection, camera, translation text, and essential confirmation/speech actions. Camera and model options, teaching, diagnostics and speech settings are in Settings. In default ISL mode the camera preview does not continuously run inference; it warms the worker once and analyzes only an explicitly requested isolated sign. Automatic GPU acceleration is attempted on hardware WebGL, with CPU fallback. Software graphics renderers are not selected for GPU acceleration. The model vocabulary and research limitations are unchanged.

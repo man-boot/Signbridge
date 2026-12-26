@@ -1,0 +1,15 @@
+{
+  "engine": "Fast mode \u00b7 15 FPS target \u00b7 Worker \u00b7 CPU",
+  "fps_min": 1,
+  "fps_max": 7,
+  "fps_median": 6.0,
+  "candidate_labels": [
+    "Y"
+  ],
+  "idle_pss_mib": 224.6,
+  "peak_pss_mib": 441.3,
+  "active_cpu_cores": 1.84,
+  "after_stop_pss_mib": 342.2,
+  "page_errors": [],
+  "off_origin_requests": []
+}

@@ -1,0 +1,9 @@
+{
+  "idle_cpu_cores": 0.318,
+  "capture_cpu_cores": 1.491,
+  "idle_pss_mib": 413.8,
+  "capture_duration_sec": 3.17,
+  "engine": "Fast mode \u00b7 15 FPS target \u00b7 Worker \u00b7 CPU",
+  "errors": [],
+  "result": "abstained (synthetic no hands)"
+}

@@ -11,7 +11,7 @@ Publish **only** `public/` as the static site root. Do not publish training data
 - Replicate the HTTP security headers in `serve.py` where the static host supports configurable headers. The page includes a restrictive CSP as a defense in depth; `public/_headers` is provided for hosts that support that syntax. GitHub Pages may not apply all custom headers.
 - Serve JavaScript modules with their JavaScript MIME type and WASM with `application/wasm`. Do not rewrite missing asset URLs to index.html.
 - No authentication or credentials need to be added to the application code. A private preview may require host sign-in before loading the app.
-- The service worker prepares an offline copy after the first successful visit, caching the WASM variant supported by the browser. Do not treat a partial or failed cache as offline-ready. A browser can evict caches under storage pressure.
+- The service worker caches the interface on first visit and the supported WASM runtime and hand model on first camera use. Do not treat a partial or failed cache as offline-ready. A browser can evict caches under storage pressure.
 
 ## Test gates
 1. Load the page over HTTPS; verify every model and WASM asset returns HTTP 200 with expected MIME type.
