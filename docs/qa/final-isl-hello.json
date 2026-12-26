@@ -1,0 +1,23 @@
+{
+  "language": "ISL",
+  "input": "licensed prerecorded fixture",
+  "engine": "ECO \u00b7 12 FPS target \u00b7 Worker",
+  "idle_pss_mib": 246.6,
+  "active_peak_pss_mib": 426.9,
+  "active_peak_rss_mib": 670.9,
+  "active_cores_avg": 1.18,
+  "after_stop_pss_mib": 322.1,
+  "fps_min": 4,
+  "fps_max": 7,
+  "fps_median": 5.5,
+  "latency_ms_range": [
+    106,
+    190
+  ],
+  "candidates": [
+    "thank you",
+    "\u2014"
+  ],
+  "page_errors": [],
+  "off_origin_requests": []
+}

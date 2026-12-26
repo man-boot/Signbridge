@@ -1,0 +1,33 @@
+{
+  "train_context_clips": 57,
+  "validation_context_clips": 18,
+  "test_context_clips": 14,
+  "face_context_coverage": 89,
+  "hand_only_validation": {
+    "count": 18,
+    "forced_correct": 14,
+    "accepted": 9,
+    "accepted_correct": 9
+  },
+  "face_context_validation": {
+    "count": 18,
+    "forced_correct": 14,
+    "accepted": 6,
+    "accepted_correct": 6
+  },
+  "hand_only_test": {
+    "count": 14,
+    "forced_correct": 10,
+    "accepted": 4,
+    "accepted_correct": 4
+  },
+  "face_context_test": {
+    "count": 14,
+    "forced_correct": 8,
+    "accepted": 4,
+    "accepted_correct": 4
+  },
+  "threshold": 0.95,
+  "margin": 0.6,
+  "split": "same original clip-level split, only context-available clips; no signer identities"
+}

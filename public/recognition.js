@@ -13,14 +13,35 @@ export function frameFeatures(hands) {
   }
   while(out.length<132)out.push(0);return out;
 }
-export function mlp(model,x){
-  if(!x)return null;
-  let v=x; for(let layer=0;layer<model.weights.length;layer++){const W=model.weights[layer],b=model.biases[layer];const next=b.slice();for(let i=0;i<v.length;i++){const w=W[i];for(let j=0;j<next.length;j++)next[j]+=v[i]*w[j];}v=layer===model.weights.length-1?next:next.map(n=>Math.max(0,n));}
+export function modelScores(model,x){
+  if(!x||!Array.isArray(model.weights)||x.length!==model.weights[0]?.length)return null;
+  let v=x;
+  for(let layer=0;layer<model.weights.length;layer++){
+    const W=model.weights[layer],b=model.biases[layer],scale=model.scales?.[layer]??1;const next=b.slice();
+    for(let i=0;i<v.length;i++){const value=v[i]*scale,w=W[i];for(let j=0;j<next.length;j++)next[j]+=value*w[j];}
+    v=layer===model.weights.length-1?next:next.map(n=>Math.max(0,n));
+  }
   const max=Math.max(...v),e=v.map(n=>Math.exp(n-max)),sum=e.reduce((a,b)=>a+b,0);
-  const ranks=e.map((n,i)=>({label:model.labels[i],score:n/sum})).sort((a,b)=>b.score-a.score);
-  const [a,b]=ranks;
-  return a.score>=model.threshold&&a.score-b.score>=model.margin?{...a,kind:'letter'}:null;
+  if(!Number.isFinite(sum)||sum<=0)return null;
+  return e.map((n,i)=>({label:model.labels[i],score:n/sum})).sort((a,b)=>b.score-a.score);
 }
+export function classify(model,x,kind='letter'){
+  const ranks=modelScores(model,x);
+  if(!ranks||ranks.length<2)return null;
+  const [a,b]=ranks;if(a.score<model.threshold||a.score-b.score<model.margin)return null;
+  const gate=model.plausibility;if(gate){const k=model.labels.indexOf(a.label),centroids=gate.centroids[k];let nearest=Infinity;for(const center of centroids){let d=0;for(let i=0;i<x.length;i++){const delta=x[i]-center[i]/gate.scale;d+=delta*delta;}nearest=Math.min(nearest,d/x.length);}if(nearest>gate.radii[k])return null;}
+  return {...a,kind};
+}
+export function mlp(model,x){return classify(model,x,'letter');}
+export function temporalFeatures(frames){
+  if(frames.length<5)return null;
+  const seq=resample(frames,12);if(!seq||seq.filter(f=>f[0]===1).length<6)return null;
+  const chosen=resample(seq,6),mean=new Array(132).fill(0),std=new Array(132).fill(0);
+  for(const f of seq)for(let i=0;i<132;i++)mean[i]+=f[i]/seq.length;
+  for(const f of seq)for(let i=0;i<132;i++){const d=f[i]-mean[i];std[i]+=d*d/seq.length;}
+  return [...chosen.flat(),...mean,...std.map(Math.sqrt)];
+}
+export function temporalMlp(model,frames){return classify(model,temporalFeatures(frames),'word');}
 export function resample(frames,n=12){if(frames.length<3)return null;return Array.from({length:n},(_,i)=>frames[Math.round(i*(frames.length-1)/(n-1))]);}
 export function distance(a,b){let sum=0,count=0;for(let i=0;i<a.length;i++)for(let j=0;j<a[i].length;j++){const d=a[i][j]-b[i][j];sum+=d*d;count++;}return sum/count;}
 export function matchTemplates(frames,templates,threshold=.035,margin=.002){
@@ -37,4 +58,20 @@ export class Stability {
   constructor(){this.reset();}
   reset(){this.last='';this.count=0;this.lastEmission='';this.absent=0;}
   update(candidate){if(!candidate){this.count=0;this.last='';if(++this.absent>=3)this.lastEmission='';return null;}this.absent=0;if(candidate.label!==this.last){this.last=candidate.label;this.count=1;}else this.count++;if(this.count>=3&&this.lastEmission!==candidate.label){this.lastEmission=candidate.label;return candidate;}return null;}
+}
+
+// A word must survive multiple independent evaluations; windows that disagree
+// never select the one with the most flattering probability.
+export class TemporalConsensus {
+  constructor(required=3){this.required=required;this.reset();}
+  reset(){this.label='';this.count=0;this.last=null;}
+  update(candidates){
+    const valid=candidates.filter(Boolean);if(!valid.length){this.reset();return null;}
+    const counts=new Map();for(const c of valid)counts.set(c.label,(counts.get(c.label)||0)+1);
+    const ranked=[...counts].sort((a,b)=>b[1]-a[1]);const [label,n]=ranked[0];
+    if(ranked.length>1&&n<=valid.length/2){this.reset();return null;}
+    if(this.label!==label){this.label=label;this.count=1;}else this.count++;
+    this.last=valid.filter(c=>c.label===label).sort((a,b)=>b.score-a.score)[0];
+    return this.count>=this.required?this.last:null;
+  }
 }

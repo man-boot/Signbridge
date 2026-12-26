@@ -1,10 +1,11 @@
-import {FilesetResolver,HandLandmarker} from './vendor/vision_bundle.mjs';
+// Classic worker: MediaPipe's WASM loader may use importScripts.
 let landmarker;
 onmessage=async({data})=>{
   if(data.type==='init'){
     try{
+      const {FilesetResolver,HandLandmarker}=await import('./vendor/vision_bundle.mjs');
       const wasm=await FilesetResolver.forVisionTasks(new URL('./vendor/wasm',location.href).href);
-      landmarker=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./models/hand_landmarker.task',location.href).href,delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
+      landmarker=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:new URL('./models/hand_landmarker.task',location.href).href,delegate:'CPU'},runningMode:'VIDEO',numHands:data.numHands===1?1:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
       postMessage({type:'ready'});
     }catch(e){postMessage({type:'error',message:String(e).slice(0,300)});}
   }else if(data.type==='frame'){

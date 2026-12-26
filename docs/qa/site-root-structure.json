@@ -1,0 +1,11 @@
+{
+  "local_bytes": 6607,
+  "deployed_bytes": 7721,
+  "local_html_substring": false,
+  "all_app_control_ids_present": true,
+  "app_script_present": true,
+  "stylesheet_present": true,
+  "meta_csp_present": true,
+  "additional_script_count": 1,
+  "same_visible_control_count": true
+}

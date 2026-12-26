@@ -1,0 +1,22 @@
+{
+  "language": "ASL",
+  "input": "synthetic no-hand camera",
+  "engine": "ECO \u00b7 12 FPS target \u00b7 Worker",
+  "idle_pss_mib": 246.0,
+  "active_peak_pss_mib": 410.3,
+  "active_peak_rss_mib": 655.7,
+  "active_cores_avg": 1.44,
+  "after_stop_pss_mib": 313.4,
+  "fps_min": 4,
+  "fps_max": 7,
+  "fps_median": 6.5,
+  "latency_ms_range": [
+    93,
+    182
+  ],
+  "candidates": [
+    "\u2014"
+  ],
+  "page_errors": [],
+  "off_origin_requests": []
+}

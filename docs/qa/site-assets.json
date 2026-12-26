@@ -1,0 +1,125 @@
+{
+  "anonymous_status": 401,
+  "assets": [
+    {
+      "path": "index.html",
+      "status": 307,
+      "sha256_match": false,
+      "bytes": 0,
+      "content_type": null,
+      "csp_present": false
+    },
+    {
+      "path": "app.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 18052,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "recognition.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 5259,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "style.css",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 6285,
+      "content_type": "text/css",
+      "csp_present": false
+    },
+    {
+      "path": "sw.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 1317,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "vision-worker.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 1074,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "manifest.webmanifest",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 262,
+      "content_type": "application/manifest+json",
+      "csp_present": false
+    },
+    {
+      "path": "models/asl.json",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 51558,
+      "content_type": "application/json",
+      "csp_present": false
+    },
+    {
+      "path": "models/isl.json",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 21878,
+      "content_type": "application/json",
+      "csp_present": false
+    },
+    {
+      "path": "models/hand_landmarker.task",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 7819105,
+      "content_type": "application/octet-stream",
+      "csp_present": false
+    },
+    {
+      "path": "vendor/vision_bundle.mjs",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 137809,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "vendor/wasm/vision_wasm_internal.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 204284,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "vendor/wasm/vision_wasm_internal.wasm",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 9574032,
+      "content_type": "application/wasm",
+      "csp_present": false
+    },
+    {
+      "path": "vendor/wasm/vision_wasm_nosimd_internal.js",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 204137,
+      "content_type": "text/javascript",
+      "csp_present": false
+    },
+    {
+      "path": "vendor/wasm/vision_wasm_nosimd_internal.wasm",
+      "status": 200,
+      "sha256_match": true,
+      "bytes": 9448638,
+      "content_type": "application/wasm",
+      "csp_present": false
+    }
+  ]
+}

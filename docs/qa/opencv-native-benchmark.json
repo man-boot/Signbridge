@@ -1,0 +1,54 @@
+{
+  "clips": 7,
+  "frames": 168,
+  "tracked": 134,
+  "median_ms": 76.12,
+  "p95_ms": 123.6,
+  "processed_fps": 11.6,
+  "peak_worker_rss_mib": 477.0,
+  "median_initialization_ms": 387.9,
+  "per_class": [
+    {
+      "label": "friend",
+      "tracked_frames": 15,
+      "frames": 24,
+      "median_ms": 80.8
+    },
+    {
+      "label": "hello",
+      "tracked_frames": 23,
+      "frames": 24,
+      "median_ms": 80.1
+    },
+    {
+      "label": "hospital",
+      "tracked_frames": 19,
+      "frames": 24,
+      "median_ms": 76.1
+    },
+    {
+      "label": "market",
+      "tracked_frames": 19,
+      "frames": 24,
+      "median_ms": 92.7
+    },
+    {
+      "label": "okay",
+      "tracked_frames": 20,
+      "frames": 24,
+      "median_ms": 94.0
+    },
+    {
+      "label": "school",
+      "tracked_frames": 20,
+      "frames": 24,
+      "median_ms": 62.2
+    },
+    {
+      "label": "thank you",
+      "tracked_frames": 18,
+      "frames": 24,
+      "median_ms": 65.8
+    }
+  ]
+}

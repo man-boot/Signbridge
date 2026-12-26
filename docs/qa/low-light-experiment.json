@@ -1,0 +1,42 @@
+{
+  "none": {
+    "count": 24,
+    "tracked": 7,
+    "forced_correct": 2,
+    "accepted": 3,
+    "accepted_correct": 1,
+    "median_ms": 91.49
+  },
+  "bright": {
+    "count": 24,
+    "tracked": 10,
+    "forced_correct": 3,
+    "accepted": 8,
+    "accepted_correct": 3,
+    "median_ms": 82.59
+  },
+  "clahe": {
+    "count": 24,
+    "tracked": 2,
+    "forced_correct": 2,
+    "accepted": 2,
+    "accepted_correct": 2,
+    "median_ms": 58.69
+  },
+  "bright_pad": {
+    "count": 24,
+    "tracked": 6,
+    "forced_correct": 3,
+    "accepted": 5,
+    "accepted_correct": 3,
+    "median_ms": 94.2
+  },
+  "clahe_pad": {
+    "count": 24,
+    "tracked": 3,
+    "forced_correct": 1,
+    "accepted": 3,
+    "accepted_correct": 1,
+    "median_ms": 54.84
+  }
+}

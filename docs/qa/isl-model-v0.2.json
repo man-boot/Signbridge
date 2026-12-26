@@ -1,0 +1,105 @@
+{
+  "labels": [
+    "friend",
+    "hello",
+    "hospital",
+    "market",
+    "okay",
+    "school",
+    "thank you"
+  ],
+  "model_choice": "logistic",
+  "train_clips": 81,
+  "validation_clips": 21,
+  "test_clips": 21,
+  "detected_clip_count": 123,
+  "source_clips": 141,
+  "validation_models": {
+    "logistic": 0.7143,
+    "mlp32": 0.7143
+  },
+  "validation": {
+    "count": 21,
+    "forced_correct": 15,
+    "accepted": 10,
+    "accepted_correct": 10
+  },
+  "test": {
+    "count": 21,
+    "forced_correct": 14,
+    "accepted": 7,
+    "accepted_correct": 7
+  },
+  "threshold": 0.9,
+  "margin": 0.5,
+  "split": "sorted contiguous clip blocks per label; no signer IDs; validation selected model and gates; test untouched",
+  "per_class": {
+    "friend": {
+      "count": 3,
+      "forced_correct": 2,
+      "accepted": 1,
+      "accepted_correct": 1
+    },
+    "hello": {
+      "count": 4,
+      "forced_correct": 3,
+      "accepted": 2,
+      "accepted_correct": 2
+    },
+    "hospital": {
+      "count": 3,
+      "forced_correct": 2,
+      "accepted": 0,
+      "accepted_correct": 0
+    },
+    "market": {
+      "count": 2,
+      "forced_correct": 0,
+      "accepted": 0,
+      "accepted_correct": 0
+    },
+    "okay": {
+      "count": 3,
+      "forced_correct": 2,
+      "accepted": 1,
+      "accepted_correct": 1
+    },
+    "school": {
+      "count": 3,
+      "forced_correct": 3,
+      "accepted": 1,
+      "accepted_correct": 1
+    },
+    "thank you": {
+      "count": 3,
+      "forced_correct": 2,
+      "accepted": 2,
+      "accepted_correct": 2
+    }
+  },
+  "degraded_test": {
+    "total_clips": 21,
+    "tracked_clips": 3,
+    "count": 3,
+    "forced_correct": 3,
+    "accepted": 1,
+    "accepted_correct": 1
+  },
+  "old_comparison_not_independent": 12,
+  "prior_gate": {
+    "threshold": 0.65,
+    "margin": 0.5,
+    "validation": {
+      "count": 21,
+      "forced_correct": 15,
+      "accepted": 14,
+      "accepted_correct": 12
+    },
+    "test": {
+      "count": 21,
+      "forced_correct": 14,
+      "accepted": 15,
+      "accepted_correct": 12
+    }
+  }
+}

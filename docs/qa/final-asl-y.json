@@ -1,0 +1,22 @@
+{
+  "language": "ASL",
+  "input": "licensed prerecorded fixture",
+  "engine": "ECO \u00b7 12 FPS target \u00b7 Worker",
+  "idle_pss_mib": 246.1,
+  "active_peak_pss_mib": 428.4,
+  "active_peak_rss_mib": 671.5,
+  "active_cores_avg": 0.91,
+  "after_stop_pss_mib": 326.7,
+  "fps_min": 7,
+  "fps_max": 8,
+  "fps_median": 8.0,
+  "latency_ms_range": [
+    49,
+    68
+  ],
+  "candidates": [
+    "Y"
+  ],
+  "page_errors": [],
+  "off_origin_requests": []
+}

@@ -1,0 +1,10 @@
+{
+  "captures": [
+    "hello",
+    "thank you",
+    "hello"
+  ],
+  "expected": "hello",
+  "errors": [],
+  "scope": "virtual prerecorded ISL clip, three repeated captures; not independent samples"
+}

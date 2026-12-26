@@ -1,0 +1,607 @@
+{
+  "source": "https://www.kaggle.com/datasets/grassknoted/asl-alphabet (test images only; GPL-2.0, no source images redistributed)",
+  "summary": {
+    "original": {
+      "images": 24,
+      "tracked": 14,
+      "forced_correct": 9,
+      "accepted": 10,
+      "accepted_correct": 8
+    },
+    "padded_camera": {
+      "images": 24,
+      "tracked": 15,
+      "forced_correct": 11,
+      "accepted": 11,
+      "accepted_correct": 9
+    },
+    "low_quality": {
+      "images": 24,
+      "tracked": 7,
+      "forced_correct": 2,
+      "accepted": 2,
+      "accepted_correct": 1
+    }
+  },
+  "median_ms": 163.89,
+  "p95_ms": 1036.3,
+  "peak_rss_mib": 233.9,
+  "rows": [
+    {
+      "label": "A",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 61.31
+    },
+    {
+      "label": "A",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 37.23
+    },
+    {
+      "label": "A",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "S",
+      "accepted": null,
+      "ms": 181.49
+    },
+    {
+      "label": "B",
+      "condition": "original",
+      "tracked": true,
+      "forced": "B",
+      "accepted": "B",
+      "ms": 395.75
+    },
+    {
+      "label": "B",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 169.53
+    },
+    {
+      "label": "B",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 148.12
+    },
+    {
+      "label": "C",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 296.47
+    },
+    {
+      "label": "C",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 108.42
+    },
+    {
+      "label": "C",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 158.26
+    },
+    {
+      "label": "D",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 251.27
+    },
+    {
+      "label": "D",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 516.75
+    },
+    {
+      "label": "D",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 618.29
+    },
+    {
+      "label": "E",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 366.78
+    },
+    {
+      "label": "E",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 311.55
+    },
+    {
+      "label": "E",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 83.31
+    },
+    {
+      "label": "F",
+      "condition": "original",
+      "tracked": true,
+      "forced": "F",
+      "accepted": "F",
+      "ms": 373.76
+    },
+    {
+      "label": "F",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "F",
+      "accepted": "F",
+      "ms": 1183.89
+    },
+    {
+      "label": "F",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 286.71
+    },
+    {
+      "label": "G",
+      "condition": "original",
+      "tracked": true,
+      "forced": "G",
+      "accepted": "G",
+      "ms": 206.72
+    },
+    {
+      "label": "G",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "G",
+      "accepted": "G",
+      "ms": 1353.24
+    },
+    {
+      "label": "G",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "K",
+      "accepted": null,
+      "ms": 1970.52
+    },
+    {
+      "label": "H",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 330.28
+    },
+    {
+      "label": "H",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "U",
+      "accepted": null,
+      "ms": 524.21
+    },
+    {
+      "label": "H",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 444.0
+    },
+    {
+      "label": "I",
+      "condition": "original",
+      "tracked": true,
+      "forced": "I",
+      "accepted": "I",
+      "ms": 856.33
+    },
+    {
+      "label": "I",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "I",
+      "accepted": null,
+      "ms": 427.41
+    },
+    {
+      "label": "I",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 915.53
+    },
+    {
+      "label": "K",
+      "condition": "original",
+      "tracked": true,
+      "forced": "U",
+      "accepted": null,
+      "ms": 1581.78
+    },
+    {
+      "label": "K",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "U",
+      "accepted": "U",
+      "ms": 402.45
+    },
+    {
+      "label": "K",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "D",
+      "accepted": null,
+      "ms": 277.03
+    },
+    {
+      "label": "L",
+      "condition": "original",
+      "tracked": true,
+      "forced": "L",
+      "accepted": "L",
+      "ms": 244.99
+    },
+    {
+      "label": "L",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "L",
+      "accepted": "L",
+      "ms": 236.51
+    },
+    {
+      "label": "L",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 85.57
+    },
+    {
+      "label": "M",
+      "condition": "original",
+      "tracked": true,
+      "forced": "P",
+      "accepted": "P",
+      "ms": 127.52
+    },
+    {
+      "label": "M",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 93.32
+    },
+    {
+      "label": "M",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 131.52
+    },
+    {
+      "label": "N",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 183.61
+    },
+    {
+      "label": "N",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 54.34
+    },
+    {
+      "label": "N",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 79.78
+    },
+    {
+      "label": "O",
+      "condition": "original",
+      "tracked": true,
+      "forced": "O",
+      "accepted": "O",
+      "ms": 99.44
+    },
+    {
+      "label": "O",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "O",
+      "accepted": "O",
+      "ms": 123.99
+    },
+    {
+      "label": "O",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 276.24
+    },
+    {
+      "label": "P",
+      "condition": "original",
+      "tracked": true,
+      "forced": "L",
+      "accepted": null,
+      "ms": 78.24
+    },
+    {
+      "label": "P",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "L",
+      "accepted": null,
+      "ms": 99.89
+    },
+    {
+      "label": "P",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 41.6
+    },
+    {
+      "label": "Q",
+      "condition": "original",
+      "tracked": true,
+      "forced": "P",
+      "accepted": "P",
+      "ms": 95.06
+    },
+    {
+      "label": "Q",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 53.68
+    },
+    {
+      "label": "Q",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 89.45
+    },
+    {
+      "label": "R",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 33.13
+    },
+    {
+      "label": "R",
+      "condition": "padded_camera",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 34.58
+    },
+    {
+      "label": "R",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 50.99
+    },
+    {
+      "label": "S",
+      "condition": "original",
+      "tracked": true,
+      "forced": "S",
+      "accepted": "S",
+      "ms": 397.21
+    },
+    {
+      "label": "S",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "S",
+      "accepted": "S",
+      "ms": 140.84
+    },
+    {
+      "label": "S",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "S",
+      "accepted": null,
+      "ms": 253.99
+    },
+    {
+      "label": "T",
+      "condition": "original",
+      "tracked": true,
+      "forced": "L",
+      "accepted": null,
+      "ms": 178.6
+    },
+    {
+      "label": "T",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "X",
+      "accepted": "X",
+      "ms": 196.18
+    },
+    {
+      "label": "T",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "L",
+      "accepted": "L",
+      "ms": 149.94
+    },
+    {
+      "label": "U",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 135.45
+    },
+    {
+      "label": "U",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "U",
+      "accepted": null,
+      "ms": 220.64
+    },
+    {
+      "label": "U",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 103.59
+    },
+    {
+      "label": "V",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 215.55
+    },
+    {
+      "label": "V",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "V",
+      "accepted": "V",
+      "ms": 105.78
+    },
+    {
+      "label": "V",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 130.12
+    },
+    {
+      "label": "W",
+      "condition": "original",
+      "tracked": true,
+      "forced": "W",
+      "accepted": null,
+      "ms": 248.01
+    },
+    {
+      "label": "W",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "W",
+      "accepted": "W",
+      "ms": 104.5
+    },
+    {
+      "label": "W",
+      "condition": "low_quality",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 128.53
+    },
+    {
+      "label": "X",
+      "condition": "original",
+      "tracked": false,
+      "forced": null,
+      "accepted": null,
+      "ms": 73.45
+    },
+    {
+      "label": "X",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "X",
+      "accepted": "X",
+      "ms": 64.88
+    },
+    {
+      "label": "X",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "D",
+      "accepted": null,
+      "ms": 59.7
+    },
+    {
+      "label": "Y",
+      "condition": "original",
+      "tracked": true,
+      "forced": "Y",
+      "accepted": "Y",
+      "ms": 130.03
+    },
+    {
+      "label": "Y",
+      "condition": "padded_camera",
+      "tracked": true,
+      "forced": "Y",
+      "accepted": "Y",
+      "ms": 177.32
+    },
+    {
+      "label": "Y",
+      "condition": "low_quality",
+      "tracked": true,
+      "forced": "Y",
+      "accepted": "Y",
+      "ms": 147.6
+    }
+  ]
+}

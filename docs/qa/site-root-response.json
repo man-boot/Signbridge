@@ -1,0 +1,10 @@
+{
+  "status": 200,
+  "sha256_match": false,
+  "content_type": "text/html",
+  "http_csp": null,
+  "meta_csp": true,
+  "permissions_policy": null,
+  "frame_options": null,
+  "title_matches": true
+}
