@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {staticFeatures,frameFeatures,mlp,modelScores,temporalFeatures,temporalMlp,captureConsensus,resample,matchTemplates,validatePersonal,Stability,TemporalConsensus} from '../public/recognition.js';
+import {staticFeatures,frameFeatures,mlp,modelScores,temporalFeatures,temporalMlp,captureConsensus,resample,matchTemplates,validatePersonal,Stability,LiveSegments,RecognitionSession,recognizeIsl} from '../public/recognition.js';
 import fs from 'node:fs';
 const model=JSON.parse(fs.readFileSync(new URL('../public/models/asl.json',import.meta.url)));
 const hand=Array.from({length:21},(_,i)=>({x:.4+i*.015,y:.7-i*.02,z:i*.003}));
@@ -18,8 +18,118 @@ test('ISL model is a distinct seven-class research model',()=>{
 
 test('quantized dense inference applies per-layer scale and stable softmax',()=>{const m={weights:[[[4,-4],[-2,2]]],biases:[[0,0]],scales:[.5],labels:['A','B'],threshold:.5,margin:0};const r=modelScores(m,[1,0]);assert.equal(r[0].label,'A');assert.ok(Math.abs(r[0].score-1/(1+Math.exp(-4)))<1e-9);});
 
-test('temporal consensus rejects disagreement and requires three fresh evaluations',()=>{const c=new TemporalConsensus(3),a={label:'hello',score:.95},b={label:'friend',score:.96};assert.equal(c.update([a,b]),null);assert.equal(c.update([a,a,b]),null);assert.equal(c.update([a]),null);assert.equal(c.update([a,a]),a);assert.equal(c.update([]),null);assert.equal(c.update([a]),null);});
 
 test('plausibility gate rejects far out-of-distribution static points',()=>{const m={weights:[[[4,-4],[0,0]]],biases:[[0,0]],scales:[.5],labels:['A','B'],threshold:.5,margin:0,plausibility:{centroids:[[[0,0]],[[0,0]]],radii:[.0001,.0001],scale:127}};assert.equal(mlp(m,[1,0]),null);});
 
 test('capture rejects inadequate frames and no-hands rather than guessing',()=>{const m=JSON.parse(fs.readFileSync(new URL('../public/models/isl.json',import.meta.url)));assert.equal(captureConsensus(m,Array(6).fill(frameFeatures([hand]))),null);assert.equal(captureConsensus(m,Array(12).fill(frameFeatures([]))),null);});
+const pose=(x=.4)=>{const frame=frameFeatures([hand]);frame[1]=x;return frame;};
+const none=frameFeatures([]);
+const hello={kind:'word',label:'hello'};
+const move=i=>pose(.2+.06*(i%8));
+
+test('ASL holds through uncertain classifications and brief hand loss',()=>{
+  const s=new Stability(),y={label:'Y'};
+  for(let i=0;i<3;i++)s.update(y,true);
+  for(let i=0;i<6;i++)s.update(null,true);
+  s.update(null);s.update(null);
+  for(let i=0;i<8;i++)assert.equal(s.update(y,true),null);
+  for(let i=0;i<3;i++)s.update(null);
+  s.update(y);s.update(y);assert.equal(s.update(y),y);
+});
+
+test('no hands and fleeting detections never produce a live clip',()=>{
+  const s=new LiveSegments();
+  for(let i=0;i<40;i++)assert.equal(s.update(none,i*100),null);
+  for(let i=0;i<6;i++)assert.equal(s.update(move(i),4000+i*100),null);
+  assert.equal(s.update(none,4800),null);
+  assert.equal(s.update(none,5000),null);
+  assert.equal(s.frames.length,0);
+});
+
+test('brief dropout bridges, sustained absence closes once and allows a repeat',()=>{
+  const s=new LiveSegments();
+  for(let i=0;i<10;i++)assert.equal(s.update(i===4?none:move(i),i*100),null);
+  assert.equal(s.update(none,1200),null);
+  assert.equal(s.update(none,1300).length,9);
+  assert.equal(s.accept(hello),hello);
+  assert.equal(s.update(none,1600),null);
+  for(let i=0;i<10;i++)s.update(move(i),1800+i*100);
+  assert.equal(s.update(none,2800),null);
+  assert.equal(s.update(none,3200).length,10);
+  assert.equal(s.accept(hello),hello);
+});
+
+test('pause cuts once, jitter and a second pause cannot duplicate the same word',()=>{
+  const s=new LiveSegments();
+  for(let i=0;i<6;i++)s.update(move(i),i*100);
+  for(let i=6;i<10;i++)assert.equal(s.update(move(5),i*100),null);
+  assert.equal(s.update(move(5),1000).length,11);
+  assert.equal(s.accept(hello),hello);
+  for(let i=11;i<35;i++)assert.equal(s.update(pose(.5+.002*(i%2)),i*100),null);
+  assert.equal(s.frames.length,0);
+  for(let i=0;i<10;i++)s.update(move(i),3500+i*100);
+  s.update(none,4500);
+  assert.ok(s.update(none,4900));
+  assert.equal(s.accept(hello),null);
+  assert.equal(s.lastLabel,'');
+});
+
+test('movement resumes without a camera restart, different word may follow',()=>{
+  const s=new LiveSegments();
+  for(let i=0;i<=10;i++)s.update(pose(),i*100);
+  assert.equal(s.accept(hello),hello);
+  for(let i=11;i<=20;i++)s.update(move(i),i*100);
+  assert.ok(s.update(move(20),2500));
+  const next={label:'school'};
+  assert.equal(s.accept(next),next);
+});
+
+test('discard stalled and overlong input, bound memory even at high rates',()=>{
+  const s=new LiveSegments();
+  for(let i=0;i<6;i++)s.update(move(i),100*i);
+  s.update(pose(),1800);
+  assert.equal(s.frames.length,1);
+  for(const step of [25,100]){
+    s.reset();
+    for(let i=0;i<160;i++){
+      assert.equal(s.update(move(i),i*step),null);
+      assert.ok(s.frames.length<72);
+    }
+  }
+});
+
+test('recording reset isolates partial ASL, ISL and pending worker frames',()=>{
+  const s=new RecognitionSession();
+  s.letters.update(hello);s.letters.update(hello);
+  for(let i=0;i<6;i++)s.words.update(move(i),100*i);
+  s.personalAsl(pose(),500,[]);
+  s.reset(600);
+  assert.equal(s.allows(700,true),false);
+  s.reset(1900);
+  assert.equal(s.allows(1899,false),false);
+  assert.equal(s.allows(1901,false),true);
+  assert.equal(s.letters.update(hello),null);
+  assert.equal(s.frames.length,0);
+  assert.equal(s.words.update(pose(),1901),null);
+  assert.equal(s.words.frames.length,1);
+});
+
+test('live classifier rejects no hands, static poses, uncertain and conflicting views',()=>{
+  // Tiny deterministic classifier isolates the boundary policy from recognition accuracy.
+  const mock={labels:['hello','friend'],weights:[Array.from({length:1056},()=>[0,0])],
+    biases:[[6,0]],threshold:.9,margin:.5};
+  const clip=Array.from({length:10},(_,i)=>move(i));
+  assert.equal(recognizeIsl(mock,clip,[],true).label,'hello');
+  for(const f of [none,pose()])assert.equal(recognizeIsl(mock,Array(12).fill(f),[],true),null);
+  mock.biases=[[2.5,0]];
+  assert.equal(recognizeIsl(mock,clip,[],true),null);
+  mock.weights[0][1]=[200,0];mock.biases=[[-46,0]];
+  assert.equal(recognizeIsl(mock,clip,[],true),null);
+});
+
+test('personal ISL templates remain available, with no result on ambiguous matches',()=>{
+  const clip=Array.from({length:10},(_,i)=>move(i));
+  const sample={label:'water',frames:resample(clip)};
+  assert.equal(recognizeIsl(null,clip,[sample],true).label,'water');
+  assert.equal(recognizeIsl(null,clip,[sample,{...sample,label:'school'}],true),null);
+});

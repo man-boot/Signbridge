@@ -68,21 +68,132 @@ export function validatePersonal(data){
 export class Stability {
   constructor(){this.reset();}
   reset(){this.last='';this.count=0;this.lastEmission='';this.absent=0;}
-  update(candidate){if(!candidate){this.count=0;this.last='';if(++this.absent>=3)this.lastEmission='';return null;}this.absent=0;if(candidate.label!==this.last){this.last=candidate.label;this.count=1;}else this.count++;if(this.count>=3&&this.lastEmission!==candidate.label){this.lastEmission=candidate.label;return candidate;}return null;}
+  update(candidate,visible=!!candidate){
+    // A low-confidence frame interrupts a streak but isn't a hand release.
+    this.absent=visible?0:this.absent+1;
+    if(this.absent>=3)this.lastEmission='';
+    if(!candidate){this.count=0;this.last='';return null;}
+    if(candidate.label!==this.last){this.last=candidate.label;this.count=0;}
+    if(++this.count<3||this.lastEmission===candidate.label)return null;
+    this.lastEmission=candidate.label;
+    return candidate;
+  }
 }
 
-// A word must survive multiple independent evaluations; windows that disagree
-// never select the one with the most flattering probability.
-export class TemporalConsensus {
-  constructor(required=3){this.required=required;this.reset();}
-  reset(){this.label='';this.count=0;this.last=null;}
-  update(candidates){
-    const valid=candidates.filter(Boolean);if(!valid.length){this.reset();return null;}
-    const counts=new Map();for(const c of valid)counts.set(c.label,(counts.get(c.label)||0)+1);
-    const ranked=[...counts].sort((a,b)=>b[1]-a[1]);const [label,n]=ranked[0];
-    if(ranked.length>1&&n<=valid.length/2){this.reset();return null;}
-    if(this.label!==label){this.label=label;this.count=1;}else this.count++;
-    this.last=valid.filter(c=>c.label===label).sort((a,b)=>b.score-a.score)[0];
-    return this.count>=this.required?this.last:null;
+// Wrist movement is diluted by the 126 shape coordinates in frame distance.
+// Track it separately, ignoring a transient change in detected hand count.
+function moved(a,b){
+  if(!a||a[66]!==b[66])return false;
+  for(const offset of a[66]?[0,66]:[0]){
+    if(Math.hypot(a[offset+1]-b[offset+1],a[offset+2]-b[offset+2])>=.035)return true;
+  }
+  return distance([a],[b])>=.022**2;
+}
+
+// Only score a complete gesture. A time limit is a discard boundary, never
+// evidence that a word ended. Require fresh movement after a settled pose.
+export class LiveSegments {
+  constructor(){this.reset();}
+  reset(){
+    this.frames=[];this.previous=null;this.blocked=false;this.moving=0;
+    this.missing=0;this.lastSeen=0;this.lastLabel='';
+  }
+  update(frame,now){
+    const visible=frame?.[0]===1;
+    if(!visible){
+      if(!this.previous)return null;
+      if(++this.missing<2||now-this.lastSeen<400)return null;
+      const clip=this.finish(),previousLabel=this.lastLabel;
+      this.reset();
+      if(clip)this.lastLabel=previousLabel;
+      return clip;
+    }
+    if(this.previous&&now-this.lastSeen>750){
+      // An inference stall cannot establish a release or join two clips.
+      this.frames=[];this.previous=null;this.moving=0;
+    }
+    const motion=moved(this.previous,frame);
+    this.previous=frame;this.lastSeen=now;this.missing=0;
+    if(this.blocked){
+      this.moving=motion?this.moving+1:0;
+      if(this.moving<2)return null;
+      this.blocked=false;this.moving=0;
+    }
+    if(!this.frames.length){this.started=now;this.lastMove=now;}
+    if(motion)this.lastMove=now;
+    this.frames.push(frame);
+    const elapsed=now-this.started;
+    if(elapsed>3500||this.frames.length>=72){
+      this.frames=[];this.blocked=true;
+    }else if(elapsed>=950&&this.frames.length>=7&&now-this.lastMove>=500){
+      this.blocked=true;
+      return this.finish();
+    }
+    return null;
+  }
+  finish(){
+    const frames=this.frames;this.frames=[];
+    return frames.length>=7&&this.lastSeen-this.started>=650?frames:null;
+  }
+  accept(result){
+    // Until hands leave, another pause in the same word is not a repeat.
+    const duplicate=result?.label===this.lastLabel;
+    if(!this.previous)this.lastLabel='';
+    else if(result)this.lastLabel=result.label;
+    return duplicate?null:result;
+  }
+}
+
+export function recognizeIsl(model,frames,templates=[],live=false){
+  const trim=Math.floor(frames.length*.08);
+  const clip=frames.slice(trim,frames.length-trim);
+  if(clip.length<7)return null;
+  if(templates.length){
+    const own=matchTemplates(clip,templates,live ? .012 : .025,.003);
+    if(own)return own;
+  }
+  if(!model)return null;
+  if(!live)return captureConsensus(model,clip);
+
+  // A static background pose can get high softmax scores in a closed
+  // vocabulary. Require movement and unanimous confident timing views.
+  let changes=0;
+  for(let i=1;i<clip.length;i++)if(moved(clip[i-1],clip[i]))changes++;
+  if(changes<2)return null;
+  const shift=Math.max(1,Math.floor(clip.length*.1));
+  const views=[clip,clip.slice(shift),clip.slice(0,-shift)];
+  const votes=views.map(view=>temporalMlp(model,view));
+  if(votes.some(v=>!v||v.score<.95||v.label!==votes[0].label))return null;
+  return votes.sort((a,b)=>a.score-b.score)[0];
+}
+
+// Samples taken while teaching must never enter the live buffers, including
+// the last frame of an example and any outstanding worker reply on exit.
+export class RecognitionSession {
+  constructor(){
+    this.letters=new Stability();
+    this.words=new LiveSegments();
+    this.reset();
+  }
+  reset(now=0){
+    this.letters.reset();this.words.reset();
+    this.frames=[];this.lastCheck=0;this.since=now;
+  }
+  allows(timestamp,teaching){
+    return !teaching&&timestamp>=this.since;
+  }
+  personalAsl(frame,now,templates){
+    this.frames.push({t:now,f:frame});
+    while(this.frames.length>72||this.frames[0].t<now-2100)this.frames.shift();
+    if(now-this.lastCheck<140)return undefined;
+    this.lastCheck=now;
+    let best=null;
+    for(const window of [900,1450,2100]){
+      const samples=this.frames.filter(x=>x.t>now-window);
+      if(samples.length<5||now-samples[0].t<window*.58)continue;
+      const m=matchTemplates(samples.map(x=>x.f),templates,.025,.003);
+      if(m&&(!best||m.distance<best.distance))best=m;
+    }
+    return best;
   }
 }

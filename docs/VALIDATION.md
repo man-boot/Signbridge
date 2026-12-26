@@ -1,4 +1,39 @@
-# SignBridge validation report — v0.2.1, 26 December 2026
+# SignBridge validation report — v0.4, 26 December 2026
+
+## Live entry
+
+**The Start flow works. Built-in ISL coverage remains very poor.** The app now adds stable letters and accepted isolated words to editable text automatically. Users can disable auto-add separately for each language. No model was retrained. The older 6/21 result measures isolated capture consensus only.
+
+- ASL needs three stable classifications. Uncertain frames break the streak. Three missing hand detections allow repeating a letter.
+- ISL uses at most 72 frames and 3.5 seconds per gesture. A pause of about 500 ms or at least two missing frames over 400 ms closes a segment. Fewer than seven visible frames or less than 650 ms of evidence cannot produce an automatic word. A timeout discards the segment. The built-in live classifier requires motion and agreement across three timing views, each scoring at least 0.95 and passing the model margin. These are conservative heuristics. The scores are uncalibrated.
+- Personal templates use distance and separation from competing labels. The recording dialog pauses translation. Mode changes discard incomplete gestures and stale worker responses. Camera processing remains local with one frame in flight. Continuous scanning uses more resources than manual ISL idle preview.
+- 19 Node tests passed, including gesture boundaries, repeated labels, confidence conflicts, no-hand input, stalls and recording isolation. The loopback HTTP security test and all 20 asset checksums passed.
+
+### Browser evidence
+
+Tests used Chromium 158 headless, a 390 × 844 viewport, Fast mode, CPU worker and actual local MediaPipe WASM. Playwright clicked **Start camera** and checked the editable field through the normal app at localhost. Virtual cameras supplied all images. No page errors or off-origin app requests were observed in the completed smoke and replay runs.
+
+| Input | Observed result |
+| --- | --- |
+| Chromium synthetic camera, no hands | No text. Mobile layout, phrases, Undo, settings, offline reload and live ISL inference, rejected empty recording, manual capture, return to live mode and camera release passed. |
+| Licensed ASL alphabet Y test image, held for 25 seconds | One automatic Y at 4.19 s of camera time in the final run. No duplicate. Undo restored blank text. Manual mode waited for Add. End reading was 5 FPS and 143 ms. A preliminary eight-second run ended during warmup without a result. |
+| INCLUDE hello 00583–00586, twice in order after warmup | All eight appearances triggered hand tracking. No word was added. End reading was 3 FPS and 162 ms. A second sequence with the four clips stretched to 1.4 times their duration also left the editor empty. |
+| INCLUDE hello 00566–00570 | Five more clips produced no text. These early files may overlap training data. |
+| Personal template in ISL mode, taught using the held Y fixture | Training left the editor blank. After closing the dialog, one “fixture” appeared automatically. Holding the pose produced no duplicate. Manual capture required Add before a second “fixture” appeared. This checks the template workflow only. |
+
+The live ISL runs above showed abstention. They did not demonstrate successful recognition of a new signer or establish a false-positive rate. Clips were repeated and sampled under variable CPU load. Physical phones, real webcams, GPU acceleration and fluent conversation remain unverified. The browser tests used the local app files. Hosted access and file delivery are separate checks.
+
+### Replay setup
+
+Use the licensed sources in [ATTRIBUTION.md](../ATTRIBUTION.md), a local server and Playwright with Chromium. Set `CHROMIUM_PATH` if needed. Inputs are YUV420p Y4M at 15 FPS, excluded from source control.
+
+- For `tests/browser_live.py Y.y4m --lang ASL`, resize Y_test.jpg to 176 × 176 and center on a 320 × 240 gray background. Loop a four-second video. Use `--lang ISL --personal` for the template workflow.
+- For `tests/browser_live.py hello.y4m --lang ISL --seconds 56.4 --clips 8`, start with 14 s of black video. Resize the four INCLUDE clips (00583–00586) to 320 × 180. Pad each with two seconds of black before and one second after. Append this group twice. The test rejects unexpected words and excess additions, and prints the editor contents even on abstention.
+- `tests/browser_smoke.py` needs no external samples. The optional manual ISL benchmark measured 0.912 CPU-core equivalents idle and 1.656 during capture, 387 MiB idle PSS for browser processes and 3.42 s to finish an empty capture. These figures reflect this cloud run only.
+
+## Historical results for v0.2.1 and v0.3
+
+The following reports describe earlier defaults and evaluation protocols.
 
 **Status: functional research preview, not a reliable universal sign-language interpreter.** All camera inference remains local. ISL and ASL are separate languages, and 24 static ASL letters plus seven isolated ISL words are not complete language coverage. No guarantee on untested hardware or fast continuous interpretation.
 

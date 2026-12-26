@@ -10,7 +10,10 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=args)
     ctx=browser.new_context(permissions=['camera']);page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
     page.goto('http://localhost:8765/',wait_until='networkidle');page.locator('#language').select_option('ISL')
-    page.locator('#start').click();expect(page.locator('#liveDot')).to_have_class('dot live',timeout=90000);expect(page.locator('#fps')).to_contain_text('ms',timeout=60000)
+    page.locator('#settings').click()
+    page.locator('#liveIsl').uncheck()
+    page.get_by_role('button', name='Close settings').click()
+    page.locator('#start').click();expect(page.locator('#liveDot')).to_have_class('dot live',timeout=90000);expect(page.locator('#fps')).to_contain_text('Idle',timeout=60000)
     captures=[]
     for _ in range(a.count):
         # Align the start of capture near the next source video repetition.

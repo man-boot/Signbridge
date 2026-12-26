@@ -14,7 +14,11 @@ def stats():
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--disable-dev-shm-usage'])
     c=browser.new_context(viewport={'width':390,'height':844},permissions=['camera']);page=c.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.goto('http://localhost:8765/',wait_until='networkidle');page.locator('#language').select_option('ISL');page.locator('#start').click()
+    page.goto('http://localhost:8765/',wait_until='networkidle');page.locator('#language').select_option('ISL')
+    page.locator('#settings').click()
+    page.locator('#liveIsl').uncheck()
+    page.get_by_role('button', name='Close settings').click()
+    page.locator('#start').click()
     expect(page.locator('#liveDot')).to_have_class('dot live',timeout=90000);expect(page.locator('#cameraStatus')).to_contain_text('Ready',timeout=60000)
     page.wait_for_timeout(1500);before=stats();t=time.monotonic();page.wait_for_timeout(5000);after=stats();seconds=time.monotonic()-t
     assert page.locator('#fps').text_content().startswith('Idle')
