@@ -1,0 +1,66 @@
+import {staticFeatures,frameFeatures,mlp,matchTemplates,resample,validatePersonal,Stability} from './recognition.js';
+const $=id=>document.getElementById(id),video=$('video'),overlay=$('overlay'),ctx=overlay.getContext('2d'),output=$('textOutput');
+const phrases=[['Hello','नमस्ते'],['Thank you','धन्यवाद'],['Yes','हाँ'],['No','नहीं'],['Please help me','कृपया मेरी मदद करें'],['I need water','मुझे पानी चाहिए'],['I am hungry','मुझे भूख लगी है'],['I am fine','मैं ठीक हूँ'],['Where is the hospital?','अस्पताल कहाँ है?'],['I do not understand','मुझे समझ नहीं आया'],['Please wait','कृपया प्रतीक्षा करें'],['Goodbye','अलविदा']];
+let stream=null,engine=null,worker=null,active=false,starting=false,generation=0,raf=0,pending=false,facing='user',lastFrame=0,lastVideoTime=-1,frames=[],current=null,ready=false,aslModel=null,islModel=null,recording=null,personal=[],oldMessages=[],fpsCount=0,fpsStart=0,interval=83,lastModelTime=0,measuredMs=0;
+const stability=new Stability();
+try { const saved=JSON.parse(localStorage.getItem('signbridge-personal-v1')||'[]');if(validatePersonal(saved))personal=saved; }catch{}
+const setStatus=s=>{$('cameraStatus').textContent=s;};
+const modes={eco:{width:320,height:240,rate:12},balanced:{width:640,height:480,rate:20}};
+function renderPhrases(){const container=$('phrases');container.replaceChildren();for(const [en,hi] of phrases){const b=document.createElement('button');b.textContent=$('outputLang').value==='hi-IN'?hi:en;b.onclick=()=>append({label:b.textContent,kind:'word'});container.append(b);}}
+renderPhrases();
+function clearCandidate(){current=null;$('candidate').textContent='—';$('confidenceText').textContent='Waiting for a clear hand signal';$('meter').style.width='0%';$('accept').disabled=true;}
+function pushMessage(){oldMessages.push(output.value);if(oldMessages.length>40)oldMessages.shift();}
+function append(c){if(!c)return;pushMessage();const space=c.kind==='letter'||!output.value||/\s$/.test(output.value)?'':' ';output.value=(output.value+space+c.label).slice(0,3000);}
+function modelStatus(){const lang=$('language').value;$('modelStatus').textContent=lang==='ASL'?(aslModel?'24 STATIC LETTERS':'MODEL UNAVAILABLE'):(islModel?islModel.labels.length+' RESEARCH SIGNS':'PERSONAL SIGNS');}
+async function loadModels(){for(const [lang,file] of [['ASL','asl.json'],['ISL','isl.json']])try{const r=await fetch('./models/'+file);if(!r.ok)continue;const model=await r.json();if(model.language!==lang||!Array.isArray(model.labels))continue;if(lang==='ASL')aslModel=model;else islModel=model;}catch{}modelStatus();}
+loadModels();modelStatus();
+async function initEngine(token){try{
+  const w=new Worker('./vision-worker.js',{type:'module'});worker=w;
+  await new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(Error('Model initialization timed out')),30000);w.onmessage=({data})=>{if(data.type==='ready'){clearTimeout(timeout);resolve();}else if(data.type==='error'){clearTimeout(timeout);reject(Error(data.message));}};w.onerror=e=>{clearTimeout(timeout);reject(Error(e.message||'Worker unavailable'));};w.postMessage({type:'init'});});
+  if(token!==generation){w.terminate();return;}
+  w.onmessage=({data})=>{pending=false;if(!active||token!==generation)return;if(data.type==='result')processResult(data.hands,data.ms);else if(data.type==='error'){stopCamera('Recognition failed. Restart the camera.');}};
+  ready=true;
+}catch(e){
+  if(token!==generation)return;worker?.terminate();worker=null;
+  setStatus('Loading compatibility mode…');
+  const {FilesetResolver,HandLandmarker}=await import('./vendor/vision_bundle.mjs');
+  const wasm=await FilesetResolver.forVisionTasks('./vendor/wasm');
+  const native=await HandLandmarker.createFromOptions(wasm,{baseOptions:{modelAssetPath:'./models/hand_landmarker.task',delegate:'CPU'},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.4,minHandPresenceConfidence:.4,minTrackingConfidence:.4});
+  if(token!==generation){native.close();return;}engine=native;ready=true;
+}}
+async function startCamera(){if(active||starting)return;const token=++generation;starting=true;$('start').disabled=true;$('stop').disabled=false;setStatus('Loading local hand tracking…');
+  if(!navigator.mediaDevices?.getUserMedia){stopCamera('Camera requires HTTPS or localhost.');return;}
+  try{
+    const mode=modes[$('mode').value];interval=1000/mode.rate;
+    const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:mode.width},height:{ideal:mode.height},frameRate:{ideal:mode.rate,max:30}}});
+    if(token!==generation){s.getTracks().forEach(t=>t.stop());return;}
+    stream=s;video.srcObject=s;await video.play();if(token!==generation)return;
+    $('empty').hidden=true;setStatus('Preparing local recognition…');await initEngine(token);if(token!==generation)return;
+    active=true;starting=false;ready=true;$('liveDot').classList.add('live');$('flip').disabled=false;$('perf').textContent=mode===modes.eco?'ECO · 12 FPS target':'BALANCED · 20 FPS target';lastFrame=0;lastVideoTime=-1;measuredMs=0;fpsCount=0;fpsStart=performance.now();setStatus('Show your hands in the frame');raf=requestAnimationFrame(loop);
+  }catch(e){if(token===generation)stopCamera(e.name==='NotAllowedError'?'Camera permission denied. Enable it in your browser and retry.':'Camera or model unavailable: '+String(e.message||e).slice(0,130));}}
+function stopCamera(message='Camera off'){generation++;active=false;starting=false;ready=false;pending=false;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;worker?.terminate();worker=null;try{engine?.close();}catch{}engine=null;frames=[];recording=null;stability.reset();clearCandidate();ctx.clearRect(0,0,overlay.width,overlay.height);$('empty').hidden=false;$('start').disabled=false;$('stop').disabled=true;$('flip').disabled=true;$('record').disabled=false;$('liveDot').classList.remove('live');$('fps').textContent='— FPS';setStatus(message);}
+async function loop(now){if(!active)return;raf=requestAnimationFrame(loop);const capturedGeneration=generation;if(pending||!ready||video.readyState<2||now-lastFrame<Math.max(interval,Math.min(500,measuredMs*1.1))||lastVideoTime===video.currentTime)return;lastFrame=now;lastVideoTime=video.currentTime;pending=true;
+  try{if(worker){const bitmap=await createImageBitmap(video);if(!active||capturedGeneration!==generation){bitmap.close();return;}worker.postMessage({type:'frame',bitmap,timestamp:now},[bitmap]);}
+  else{const t=performance.now();const r=engine.detectForVideo(video,now);pending=false;processResult(r.landmarks,performance.now()-t);}}
+  catch(e){pending=false;if(capturedGeneration===generation)stopCamera('Recognition interrupted. Restart camera.');}}
+function draw(hands){const w=video.videoWidth,h=video.videoHeight;if(!w||!h)return;if(overlay.width!==w||overlay.height!==h){overlay.width=w;overlay.height=h;}ctx.clearRect(0,0,w,h);if(!$('skeleton').checked)return;ctx.strokeStyle='#aeed80';ctx.fillStyle='#e9ffc7';ctx.lineWidth=2;for(const pts of hands){for(const [a,b] of [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]]){ctx.beginPath();ctx.moveTo(pts[a].x*w,pts[a].y*h);ctx.lineTo(pts[b].x*w,pts[b].y*h);ctx.stroke();}for(const p of pts){ctx.beginPath();ctx.arc(p.x*w,p.y*h,2.5,0,Math.PI*2);ctx.fill();}}}
+function processResult(hands,ms){if(!active)return;measuredMs=measuredMs?measuredMs*.8+ms*.2:ms;const now=performance.now();fpsCount++;if(now-fpsStart>=1000){$('fps').textContent=Math.round(fpsCount*1000/(now-fpsStart))+' FPS · '+Math.round(measuredMs)+' ms';fpsCount=0;fpsStart=now;}
+  draw(hands);const lang=$('language').value;const feat=frameFeatures(hands);frames.push({t:now,f:feat});while(frames.length&&frames[0].t<now-2300)frames.shift();while(frames.length>50)frames.shift();
+  if(recording){recording.frames.push(feat);if(now-recording.start>=1200){const r=recording;recording=null;$('record').disabled=false;if(r.frames.filter(f=>f[0]===1).length<5){$('learnStatus').textContent='Not enough visible hands. Try again.';}else{const sample={lang:r.lang,label:r.label,frames:resample(r.frames)};if(personal.length>=160){$('learnStatus').textContent='Personal sign limit reached. Delete old examples in Settings.';}else{personal.push(sample);try{localStorage.setItem('signbridge-personal-v1',JSON.stringify(personal));$('learnStatus').textContent='Saved locally. '+personal.filter(t=>t.lang===r.lang&&t.label===r.label).length+' examples for '+r.label+'.';}catch{personal.pop();$('learnStatus').textContent='Cannot save example on this device.';}}}}}
+  if(!hands.length){clearCandidate();stability.update(null);setStatus('No hands detected · improve light or distance');return;}setStatus(hands.length+' hand'+(hands.length>1?'s':'')+' tracked locally');
+  let result=null;const own=personal.filter(x=>x.lang===lang);
+  if(lang==='ASL'&&aslModel&&hands.length===1)result=mlp(aslModel,staticFeatures(hands[0]));
+  if(now-lastModelTime>=130){lastModelTime=now;let temporal=null;const packs=[...own,...(lang==='ISL'&&islModel?islModel.templates:[])];
+    if(packs.length){for(const window of [900,1250,1700,2100]){const f=frames.filter(x=>x.t>now-window);if(f.length>=6&&f[f.length-1].t-f[0].t>window*.65){const m=matchTemplates(f.map(x=>x.f),packs,lang==='ISL'&&islModel?islModel.threshold:.035,lang==='ISL'&&islModel?islModel.margin:.002);if(m&&(!temporal||m.distance<temporal.distance))temporal=m;}}}
+    if(temporal&&(!result||own.some(x=>x.label===temporal.label)))result=temporal;
+  }else if(!result&&current?.kind==='word')result=current;
+  current=result; if(result){$('candidate').textContent=result.label;$('meter').style.width=Math.round(result.score*100)+'%';$('confidenceText').textContent=(result.kind==='letter'?'Model score ':'Match quality ')+Math.round(result.score*100)+'% · verify sign';$('accept').disabled=false;const stable=stability.update(result);if(stable&&$('auto').checked&&!recording&&result.kind==='letter')append(stable);}else{clearCandidate();stability.update(null);}
+}
+$('start').onclick=startCamera;$('stop').onclick=()=>stopCamera();$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';stopCamera();video.style.transform=facing==='user'?'scaleX(-1)':'none';overlay.style.transform=video.style.transform;startCamera();};
+$('settings').onclick=()=>$('config').showModal();$('learn').onclick=()=>{$('learnStatus').textContent=active?'Ready for a recording.':'Start the camera before recording.';$('learnDialog').showModal();};$('record').onclick=()=>{if(!active||recording){$('learnStatus').textContent='Start the camera first.';return;}const label=$('labelInput').value.trim();if(!label){$('learnStatus').textContent='Enter a sign name.';return;}recording={label,lang:$('language').value,start:performance.now(),frames:[]};$('record').disabled=true;$('learnStatus').textContent='Recording for 1.2 seconds…';};
+$('language').onchange=()=>{frames=[];recording=null;$('record').disabled=false;stability.reset();clearCandidate();modelStatus();};$('mode').onchange=()=>{if(active||starting){stopCamera();startCamera();}};$('forget').onclick=()=>{personal=[];try{localStorage.removeItem('signbridge-personal-v1');}catch{}$('forget').textContent='Personal signs deleted';};
+$('accept').onclick=()=>append(current);$('space').onclick=()=>{pushMessage();output.value+=' ';};$('undo').onclick=()=>{if(oldMessages.length)output.value=oldMessages.pop();};$('clear').onclick=()=>{pushMessage();output.value='';};$('outputLang').onchange=renderPhrases;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(output.value);$('speechStatus').textContent='Copied.';}catch{$('speechStatus').textContent='Select and copy the message manually.';}};
+$('speak').onclick=()=>{if(!output.value.trim())return;const synth=window.speechSynthesis;if(!synth){$('speechStatus').textContent='Speech is not supported on this browser.';return;}const lang=$('outputLang').value;const available=synth.getVoices().filter(v=>v.localService);const voice=available.find(v=>v.lang.toLowerCase()===lang.toLowerCase())||available.find(v=>v.lang.toLowerCase().startsWith(lang.slice(0,2)));if(!voice){$('speechStatus').textContent='No offline '+(lang==='hi-IN'?'Hindi':'English')+' voice installed. Text is still available.';return;}synth.cancel();const u=new SpeechSynthesisUtterance(output.value);u.voice=voice;u.lang=voice.lang;u.rate=Number($('rate').value);u.onerror=()=>{$('speechStatus').textContent='Local speech failed.';};synth.speak(u);$('speechStatus').textContent='Speaking using a local voice.';};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||starting))stopCamera('Camera stopped when tab was hidden.');});window.addEventListener('pagehide',()=>stopCamera());
+if('serviceWorker'in navigator){navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{$('offlineStatus').textContent='Offline cache ready';}).catch(()=>{$('offlineStatus').textContent='Offline cache unavailable; local server still works.';});}
